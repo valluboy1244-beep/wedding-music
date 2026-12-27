@@ -1,0 +1,416 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vijay &amp; Harsha | Wedding Invitation</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond (Serif) & Inter (Clean Lining Numbers & UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#FAF5EF',
+                        blush: '#F4DFD8',
+                        bronze: {
+                            400: '#B58E63',
+                            500: '#8F6A43',
+                            600: '#755333',
+                            700: '#5A3E24',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #FAF5EF;
+            color: #4A3728;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        body.cover-locked {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Envelope Front Page Overlay */
+        #cover-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            perspective: 1400px;
+            background-color: #F4DFD8;
+            transition: opacity 0.6s ease 0.85s, visibility 0.6s ease 0.85s;
+        }
+        #cover-overlay.opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-layer {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://raw.githubusercontent.com/valluboy1244-beep/wedding-music/main/1798332163398.png'),
+                              url('1798332163398.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            will-change: transform, opacity;
+        }
+
+        /* Top triangular flap */
+        #env-flap {
+            clip-path: polygon(0 0, 100% 0, 50% 50%);
+            transform-origin: top center;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 0.4s;
+            z-index: 3;
+        }
+        #cover-overlay.opened #env-flap {
+            transform: rotateX(165deg);
+            opacity: 0;
+        }
+
+        /* Bottom pocket */
+        #env-bottom {
+            clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.7s ease 0.45s;
+            z-index: 2;
+        }
+        #cover-overlay.opened #env-bottom {
+            transform: translateY(105%);
+            opacity: 0;
+        }
+
+        /* Tap pulse animation */
+        @keyframes pulseHint {
+            0%, 100% { transform: translate(-50%, 0) scale(1); opacity: 0.92; }
+            50% { transform: translate(-50%, -4px) scale(1.04); opacity: 1; }
+        }
+        #tap-hint {
+            animation: pulseHint 2.2s ease-in-out infinite;
+            transition: opacity 0.3s ease;
+        }
+        #cover-overlay.opened #tap-hint {
+            opacity: 0;
+        }
+
+        /* Falling Petals Canvas */
+        #petals-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Main content entrance after envelope opens */
+        #main-content {
+            transform: scale(0.96);
+            opacity: 0.85;
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, opacity 0.9s ease 0.2s;
+        }
+        #main-content.revealed {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Subtle Travel Hero Water Wave Animation */
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-25px); }
+            100% { transform: translateX(0); }
+        }
+        .wave-anim {
+            animation: waveMove 7s ease-in-out infinite;
+        }
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateY(0); opacity: 0.7; }
+            50% { transform: translateY(6px); opacity: 1; }
+        }
+        .scroll-hint {
+            animation: scrollBounce 2s ease-in-out infinite;
+        }
+
+        /* Clean Horizontal Auto-Sliding Photo Gallery */
+        .gallery-track {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            padding: 8px 16px 14px;
+            scrollbar-width: none;
+        }
+        .gallery-track::-webkit-scrollbar {
+            display: none;
+        }
+        .gallery-slide {
+            flex: 0 0 82%;
+            scroll-snap-align: center;
+            aspect-ratio: 3 / 4;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #FFFFFF;
+            padding: 8px;
+            box-shadow: 0 12px 28px rgba(61, 42, 26, 0.12);
+        }
+        .gallery-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 14px;
+            display: block;
+        }
+
+        /* Floating Gift Box & Mini Gifts */
+        @keyframes giftFloat {
+            0%, 100% { transform: translateY(0px) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-9px) rotate(calc(var(--r, 0deg) + 3deg)); }
+        }
+        @keyframes sparkleTwinkle {
+            0%, 100% { transform: scale(0.8); opacity: 0.55; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
+        .mini-gift {
+            animation: giftFloat var(--d, 3.8s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+        .gift-sparkle {
+            animation: sparkleTwinkle var(--d, 2.6s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+        #gift-lid {
+            transform-origin: left bottom;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #gift-box-btn.opening #gift-lid {
+            transform: translateY(-18px) rotate(-14deg);
+        }
+    </style>
+</head>
+<body class="cover-locked">
+
+    <!-- Falling Petals & Blast Canvas -->
+    <canvas id="petals-canvas"></canvas>
+
+    <!-- Background Audio (Hosted on GitHub) -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://raw.githubusercontent.com/valluboy1244-beep/wedding-music/main/MuzumathiInstrumentalRingtone.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Floating Music Toggle Button -->
+    <button id="music-toggle" class="fixed bottom-5 right-5 z-50 w-11 h-11 rounded-full bg-white/90 backdrop-blur-md shadow-lg border border-bronze-400/30 flex items-center justify-center text-bronze-600 opacity-0 pointer-events-none transition-all duration-500" aria-label="Toggle music">
+        <span id="music-icon" class="text-lg">♪</span>
+    </button>
+
+    <!-- 1. ENVELOPE OPENING COVER (Using your exact 1798332163398.png) -->
+    <div id="cover-overlay" aria-label="Wedding Invitation Cover">
+        <div id="env-bottom" class="envelope-layer"></div>
+        <div id="env-flap" class="envelope-layer"></div>
+
+        <!-- Invisible Clickable Target directly over the V & H Gold Wax Seal -->
+        <button id="open-seal-btn"
+                class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full z-10 cursor-pointer focus:outline-none"
+                aria-label="Tap to open invitation">
+        </button>
+
+        <!-- "Tap to Open" Hint Badge -->
+        <div id="tap-hint"
+             class="absolute left-1/2 top-[67%] z-10 pointer-events-none px-5 py-2 rounded-full bg-[#FFF9F2]/90 backdrop-blur-sm border border-[#C9A25B]/50 shadow-md">
+            <span class="text-[11px] uppercase tracking-[0.26em] text-[#7A5423] font-medium">Tap to Open</span>
+        </div>
+    </div>
+
+    <!-- 2. MAIN WEDDING INVITATION CONTENT -->
+    <main id="main-content" class="max-w-md mx-auto min-h-screen bg-[#FAF5EF] shadow-2xl relative pb-12 overflow-hidden">
+
+        <!-- HERO SECTION: Travel & Coastal Water Wave Scenery -->
+        <section class="relative min-h-[100svh] flex flex-col items-center justify-center px-7 pt-16 pb-24 text-center overflow-hidden">
+            <!-- Scenic Ocean / Coastal Background Image -->
+            <div class="absolute inset-0 bg-cover bg-center"
+                 style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80');"></div>
+            <!-- Soft warm overlay so names stay crisp and legible -->
+            <div class="absolute inset-0 bg-gradient-to-b from-[#FAF5EF]/65 via-[#FAF5EF]/50 to-[#FAF5EF]/90"></div>
+
+            <div class="relative z-10">
+                <p class="text-[11px] uppercase tracking-[0.32em] text-bronze-700 font-medium mb-5">
+                    Our New Journey Begins
+                </p>
+
+                <div class="flex items-center justify-center gap-3 mb-5 opacity-80">
+                    <span class="w-10 h-[1px] bg-bronze-600/50"></span>
+                    <span class="text-bronze-600 text-xs">✦</span>
+                    <span class="w-10 h-[1px] bg-bronze-600/50"></span>
+                </div>
+
+                <h1 class="font-serif text-6xl text-bronze-700 font-semibold leading-tight tracking-wide drop-shadow-sm">
+                    Vijay
+                </h1>
+                <p class="font-serif text-sm uppercase tracking-[0.22em] text-bronze-600 mt-1">Maduraiveeran</p>
+                <p class="font-serif italic text-3xl text-bronze-500 my-1">&amp;</p>
+                <h1 class="font-serif text-6xl text-bronze-700 font-semibold leading-tight tracking-wide drop-shadow-sm">
+                    Harsha
+                </h1>
+                <p class="font-serif text-sm uppercase tracking-[0.22em] text-bronze-600 mt-1">Jigajinni</p>
+
+                <div class="w-14 h-[1px] bg-bronze-600/40 mx-auto my-6"></div>
+
+                <p class="font-serif text-lg italic text-bronze-700 leading-relaxed max-w-xs mx-auto">
+                    Two souls, one voyage—setting sail together into forever.
+                </p>
+
+                <p class="font-sans tabular-nums text-xs uppercase tracking-[0.28em] text-bronze-700 font-semibold mt-6">
+                    10 . 02 . 2027 &nbsp;•&nbsp; Bailhongal
+                </p>
+
+                <!-- Scroll Down Cue -->
+                <div class="scroll-hint mt-12 flex flex-col items-center gap-1 text-bronze-600">
+                    <span class="text-[10px] uppercase tracking-[0.26em] font-medium">Scroll Down</span>
+                    <span class="text-lg leading-none">↓</span>
+                </div>
+            </div>
+
+            <!-- Animated Water Wave Divider at bottom of Hero -->
+            <div class="absolute bottom-0 left-0 right-0 z-10 overflow-hidden leading-none">
+                <svg class="wave-anim w-[115%] -ml-[5%] h-14 text-[#FAF5EF]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M0,60 C150,110 350,10 600,60 C850,110 1050,10 1200,60 L1200,120 L0,120 Z" fill="currentColor" opacity="0.6"></path>
+                    <path d="M0,78 C200,30 400,120 600,78 C800,36 1000,116 1200,78 L1200,120 L0,120 Z" fill="currentColor"></path>
+                </svg>
+            </div>
+        </section>
+
+        <!-- FAMILY BLESSINGS (Mothers & Late Fathers) -->
+        <section class="px-7 py-14 text-center reveal">
+            <p class="text-[11px] uppercase tracking-[0.28em] text-bronze-500 font-medium">With the Blessings of</p>
+            <h2 class="font-serif text-3xl text-bronze-600 font-semibold mt-1 tracking-wide">OUR FAMILIES</h2>
+            <div class="w-12 h-[1px] bg-bronze-400/50 mx-auto mt-3 mb-8"></div>
+
+            <div class="bg-white/85 rounded-3xl p-7 shadow-[0_12px_32px_rgba(117,83,51,0.07)] border border-bronze-400/20 space-y-6">
+                <!-- Groom's Family -->
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.28em] text-bronze-400 font-semibold mb-1.5">Groom's Parents</p>
+                    <p class="font-serif text-xl text-bronze-700 font-semibold">Smt. Govindammal</p>
+                    <p class="font-serif text-base italic text-bronze-500">&amp; Late Sri Maduraiveeran</p>
+                </div>
+
+                <div class="flex items-center justify-center gap-3 opacity-60">
+                    <span class="w-8 h-[1px] bg-bronze-400/60"></span>
+                    <span class="text-bronze-400 text-xs">✦</span>
+                    <span class="w-8 h-[1px] bg-bronze-400/60"></span>
+                </div>
+
+                <!-- Bride's Family -->
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.28em] text-bronze-400 font-semibold mb-1.5">Bride's Parents</p>
+                    <p class="font-serif text-xl text-bronze-700 font-semibold">Smt. Rajeshwari</p>
+                    <p class="font-serif text-base italic text-bronze-500">&amp; Late Sri Mallikarjun</p>
+                </div>
+
+                <p class="font-serif text-[15px] italic text-bronze-600 pt-2 leading-relaxed">
+                    Cordially invite you to grace the auspicious wedding ceremony of their beloved children and bless them on their new journey together.
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. WEDDING EVENTS -->
+        <section class="px-6 py-10 space-y-6 reveal">
+            <div class="text-center mb-8">
+                <p class="text-[11px] uppercase tracking-[0.28em] text-bronze-500 font-medium">Save The Dates</p>
+                <h2 class="font-serif text-3xl text-bronze-600 font-semibold mt-1 tracking-wide">THE CELEBRATIONS</h2>
+                <div class="w-12 h-[1px] bg-bronze-400/50 mx-auto mt-3"></div>
+            </div>
+
+            <!-- Engagement Card -->
+            <div class="bg-white/90 rounded-3xl p-7 shadow-[0_12px_32px_rgba(117,83,51,0.08)] border border-bronze-400/20 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#9DBEC8] to-transparent opacity-80"></div>
+                <p class="text-[10px] uppercase tracking-[0.3em] text-bronze-400 font-semibold">The Beginning</p>
+                <h3 class="font-serif text-3xl text-bronze-600 font-semibold mt-1.5">Engagement</h3>
+                <div class="w-8 h-[1px] bg-bronze-400/40 mx-auto my-3"></div>
+                <p class="font-sans tabular-nums text-sm text-bronze-600 font-medium">Tuesday, 9 February 2027</p>
+                <p class="font-sans tabular-nums text-xs text-bronze-400 mt-1 tracking-wider">07:30 PM Onwards</p>
+            </div>
+
+            <!-- Muhurtham Card -->
+            <div class="bg-white/90 rounded-3xl p-7 shadow-[0_12px_32px_rgba(117,83,51,0.08)] border border-bronze-400/20 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#D4B07A] to-transparent opacity-70"></div>
+                <p class="text-[10px] uppercase tracking-[0.3em] text-bronze-400 font-semibold">Wedding Ceremony</p>
+                <h3 class="font-serif text-3xl text-bronze-600 font-semibold mt-1.5">Muhurtham</h3>
+                <div class="w-8 h-[1px] bg-bronze-400/40 mx-auto my-3"></div>
+                <p class="font-sans tabular-nums text-sm text-bronze-600 font-medium">Wednesday, 10 February 2027</p>
+                <p class="font-sans tabular-nums text-xs text-bronze-400 mt-1 tracking-wider">09:55 AM</p>
+            </div>
+
+            <!-- Reception Card -->
+            <div class="bg-white/90 rounded-3xl p-7 shadow-[0_12px_32px_rgba(117,83,51,0.08)] border border-bronze-400/20 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#E6A4B4] to-transparent opacity-70"></div>
+                <p class="text-[10px] uppercase tracking-[0.3em] text-bronze-400 font-semibold">Afternoon Celebration</p>
+                <h3 class="font-serif text-3xl text-bronze-600 font-semibold mt-1.5">Reception</h3>
+                <div class="w-8 h-[1px] bg-bronze-400/40 mx-auto my-3"></div>
+                <p class="font-sans tabular-nums text-sm text-bronze-600 font-medium">Wednesday, 10 February 2027</p>
+                <p class="font-sans tabular-nums text-xs text-bronze-400 mt-1 tracking-wider">12:42 PM Onwards</p>
+            </div>
+        </section>
+
+        <!-- 4. PHOTO GALLERY (Clean Horizontal Auto-Sliding Carousel) -->
+        <section class="py-12 px-2 reveal">
+            <div class="text-center mb-6">
+                <p class="text-[11px] uppercase tracking-[0.28em] text-bronze-500 font-medium">Captured Moments</p>
+                <h3 class="font-serif text-3xl text-bronze-600 font-semibold mt-1 tracking-wide">PHOTO GALLERY</h3>
+                <div class="w-12 h-[1px] bg-bronze-400/50 mx-auto mt-3"></div>
+            </div>
+
+            <div id="gallery-track" class="gallery-track w-full">
+                <div class="gallery-slide">
+                    <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80" alt="Couple moment 1" onerror="this.src='https://placehold.co/600x750/EDE2D4/755333?text=Photo+1'">
+                </div>
+                <div class="gallery-slide">
+                    <img src="https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=800&q=80" alt="Couple moment 2" onerror="this.src='https://placehold.co/600x750/EDE2D4/755333?text=Photo+2'">
+                </div>
+                <div class="gallery-slide">
+                    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80" alt="Couple moment 3" onerror="this.src='https://placehold.co/600x750/EDE2D4/755333?text=Photo+3'">
+                </div>
+                <div class="gallery-slide">
+                    <img src="https://images.unsplash.com/photo-1501901609772-df0848060b33?auto=format&fit=crop&w=800&q=80" alt="Couple moment 4" onerror="this.src='https://placehold.co/600x750/EDE2D4/755333?text=Photo+4'">
+                </div>
+            </div>
+            <p id="gallery-counter" class="text-center text-xs font-sans tabular-nums tracking-[0.22em] text-bronze-500 mt-3 font-medium">1 / 4</p>
+        </section>
+
+        <!-- 5. COUNTDOWN & FEBRUARY 2027 CALENDAR -->
+        <section class="px-6 py-10 text-center reveal">
+            <p class="text-[11px] uppercase tracking-[0.26em] text-bronze-500 font-medium">Counting Down</p>
+            <h3 class="font-serif text-3xl text-bronze-600 font-semibold mt-1 mb-6">UNTIL WE SAY I DO</h3>
+
+            <div id="countdown" class="grid grid-cols-4 gap-3 mb-10">
+                <div class="bg-white/90 rounded-2xl py-4 shadow-sm border border-bronze-400
